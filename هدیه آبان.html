@@ -1,0 +1,269 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون هدیه‌های آسمانی</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:15px;text-align:center;
+font-family:Tahoma,sans-serif;
+background:linear-gradient(135deg,#ead8ff,#c9a4f5,#f8e9ff);
+color:#49205f;
+}
+.container{
+max-width:650px;margin:20px auto;
+background:#fffaff;border:3px solid #a56ad0;
+border-radius:25px;padding:25px 18px;
+box-shadow:0 8px 25px #74449b55;
+}
+.decor{font-size:25px;margin:10px}
+h1{color:#762ca3;font-size:24px}
+h2{color:#873cb4}
+input,textarea{
+width:95%;padding:14px;margin:12px auto;
+border:2px solid #c49be3;border-radius:13px;
+font-size:16px;text-align:center;font-family:Tahoma;
+}
+textarea{height:115px;resize:vertical;text-align:right}
+button{
+background:#873bb3;color:white;border:0;
+padding:13px 22px;border-radius:13px;
+font-size:16px;cursor:pointer;margin:10px 5px;
+}
+button:hover{background:#64218e}
+#timer{
+background:#f2dfff;color:#72289e;
+border-radius:12px;padding:12px;
+font-weight:bold;font-size:19px;
+}
+#progress{height:10px;background:#eadcf5;
+border-radius:10px;margin:18px 0}
+#bar{height:10px;background:#9b50c6;
+border-radius:10px;width:0%}
+.question{font-size:19px;line-height:2;font-weight:bold}
+.hidden{display:none}
+.result{
+background:#f3e7fc;padding:20px;
+border-radius:18px;line-height:2.2;
+overflow-wrap:anywhere;
+}
+.small{font-size:13px;color:#865b99}
+.answer-item{
+background:#fff;padding:12px;
+border-radius:12px;margin:10px 0;
+text-align:right;font-size:14px;
+}
+@media print{
+body{background:white;padding:0}
+.container{box-shadow:none;border:1px solid #aaa}
+button{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="decor">🌹 ⭐ 🌸 ⭐ 🌹</div>
+
+<div id="start">
+<h2>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h2>
+<h1>آزمون هدیه‌های آسمانی</h1>
+<h3>کلاس پنجم شهید نعمتی</h3>
+<p>👩🏻‍🏫 آموزگار: مریم کرمی مقدم</p>
+<p>🌟 دختر گلم، با دقت به سؤال‌ها پاسخ بده.</p>
+<input id="student" placeholder="نام و نام خانوادگی خود را وارد کن">
+<br>
+<button onclick="startQuiz()">شروع آزمون 🌸</button>
+</div>
+
+<div id="quiz" class="hidden">
+<div id="timer">⏳ زمان باقی‌مانده: ۲:۰۰</div>
+<div id="progress"><div id="bar"></div></div>
+<p id="number"></p>
+<div class="question" id="question"></div>
+<textarea id="answer" placeholder="پاسخ خود را اینجا بنویس..."></textarea>
+<br>
+<button onclick="nextQuestion()" id="next">سؤال بعدی 🌷</button>
+<p class="small">برای هر سؤال ۲ دقیقه فرصت داری.</p>
+</div>
+
+<div id="result" class="hidden">
+<h1>🌹 آفرین دختر پرتلاش 🌹</h1>
+<div class="result" id="report"></div>
+<button onclick="window.print()">🖨️ چاپ و ذخیره نتیجه</button>
+<button onclick="location.reload()">آزمون مجدد</button>
+</div>
+
+<div class="decor">🌸 ⭐ 🌹 ⭐ 🌸</div>
+</div>
+
+<script>
+const questions=[
+{
+q:"۱. به فرموده‌ی پیامبر، خوش‌رویی ........ را از دل می‌برد.",
+keywords:["کینه"]
+},
+{
+q:"۲. سرپرست حضرت مریم چه کسی بود و با ایشان چه نسبتی داشت؟",
+keywords:["زکریا","شوهرخاله"],
+all:true
+},
+{
+q:"۳. کدام قسمت‌های نماز به یگانگی خدا اشاره می‌کنند؟",
+keywords:["تشهد","سوره توحید","اذان"],
+all:true
+},
+{
+q:"۴. چرا حضرت مریم خدمتگزار بیت‌المقدس شد؟",
+keywords:["نذر","مادر","خدمتگزار"],
+all:true
+},
+{
+q:"۵. امام علی (ع) در مورد شباهت قرآن و دریا چه فرمودند؟",
+keywords:["دریا","خشک نمی‌شود"],
+all:true
+},
+{
+q:"۶. پیامبر چگونه تشکر می‌کردند؟",
+keywords:["لبخند","هدیه","دعا"],
+all:true
+}
+];
+
+let current=0;
+let answers=[];
+let time=120;
+let timerInterval;
+
+function startQuiz(){
+let name=document.getElementById("student").value.trim();
+if(!name){
+alert("لطفاً نام و نام خانوادگی خود را وارد کن.");
+return;
+}
+document.getElementById("start").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+showQuestion();
+}
+
+function showQuestion(){
+clearInterval(timerInterval);
+time=120;
+document.getElementById("number").innerText=
+"سؤال "+(current+1)+" از "+questions.length;
+document.getElementById("question").innerText=questions[current].q;
+document.getElementById("answer").value="";
+document.getElementById("bar").style.width=
+(current/questions.length*100)+"%";
+document.getElementById("next").innerText=
+current===questions.length-1?"پایان آزمون 🌹":"سؤال بعدی 🌷";
+updateTimer();
+
+timerInterval=setInterval(()=>{
+time--;
+updateTimer();
+if(time<=0){
+clearInterval(timerInterval);
+saveAnswer();
+goNext();
+}
+},1000);
+}
+
+function updateTimer(){
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=
+"⏳ زمان باقی‌مانده: "+m+":"+
+String(s).padStart(2,"0");
+}
+
+function saveAnswer(){
+answers[current]=document.getElementById("answer").value.trim();
+}
+
+function nextQuestion(){
+saveAnswer();
+clearInterval(timerInterval);
+goNext();
+}
+
+function goNext(){
+if(current<questions.length-1){
+current++;
+showQuestion();
+}else{
+finishQuiz();
+}
+}
+
+// یکسان‌سازی حروف فارسی و عربی
+function normalize(str){
+return str.toLowerCase()
+.replace(/ي/g,"ی")
+.replace(/ك/g,"ک")
+.replace(/[‌\s،,.؛:!؟]/g,"")
+.trim();
+}
+
+function checkAnswer(answer,q){
+let a=normalize(answer);
+if(!a)return false;
+return q.keywords.every(word=>a.includes(normalize(word)));
+}
+
+function finishQuiz(){
+clearInterval(timerInterval);
+let score=0;
+
+questions.forEach((q,i)=>{
+if(checkAnswer(answers[i]||"",q))score++;
+});
+
+let percent=Math.round(score/6*100);
+let status=percent>=90?"عالی، آفرین دختر گلم 🌟":
+percent>=70?"خیلی خوب، موفق باشی 🌸":
+percent>=50?"قابل قبول، کمی بیشتر تمرین کن 🌷":
+"نیاز به تلاش بیشتر داری 💜";
+
+let details=questions.map((q,i)=>{
+let correct=checkAnswer(answers[i]||"",q);
+return `<div class="answer-item">
+<strong>${q.q}</strong><br>
+پاسخ شما: ${escapeHTML(answers[i]||"بدون پاسخ")}<br>
+${correct?"✅ پاسخ قابل قبول":"❌ نیاز به بررسی و اصلاح"}
+</div>`;
+}).join("");
+
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+
+document.getElementById("report").innerHTML=`
+<h2>کارنامه آزمون</h2>
+<p>👧 نام دانش‌آموز: ${escapeHTML(document.getElementById("student").value)}</p>
+<p>📚 کلاس پنجم شهید نعمتی</p>
+<p>👩🏻‍🏫 آموزگار: مریم کرمی مقدم</p>
+<h1>⭐ نمره: ${score} از ۶</h1>
+<h2>درصد: ${percent}٪</h2>
+<h3>${status}</h3>
+<hr>
+<h3>پاسخ‌های ثبت‌شده:</h3>
+${details}
+<p>🌹 موفق باشی دختر پرتلاش من 🌹</p>
+<p>توجه: نتیجه بر اساس کلمات کلیدی بررسی شده و ممکن است پاسخ‌های هم‌معنی نیاز به بررسی آموزگار داشته باشند.</p>
+`;
+document.getElementById("bar").style.width="100%";
+}
+
+function escapeHTML(str){
+return str.replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+</script>
+</body>
+</html>
